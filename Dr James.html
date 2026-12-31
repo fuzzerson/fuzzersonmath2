@@ -911,7 +911,7 @@
                 <label for="sComp">1. Case Complexity</label>
                 <span id="lblComp" class="badge emerald">LVL 1 • Intern</span>
               </div>
-              <input id="sComp" type="range" min="1" max="5" step="1" value="1" class="u-slider" />
+              <input id="sComp" type="range" min="1" max="6" step="1" value="1" class="u-slider" />
               <p id="descComp" class="slider-desc">Textbook presentations with classic vitals and clear histories.</p>
             </div>
 
@@ -1052,7 +1052,7 @@
                 <div class="setting-row">
                   <label>Case pool</label>
                   <div class="toggle-group" id="setCaseSource">
-                    <button class="toggle-btn" data-val="classic">Classic 52</button>
+                    <button class="toggle-btn" data-val="classic">Classic 69</button>
                     <button class="toggle-btn active" data-val="infinite">Infinite</button>
                   </div>
                 </div>
@@ -1078,7 +1078,7 @@
                   </div>
                 </div>
                 <p style="font-size:11px; color:var(--text-dim); margin-top:6px;">
-                  <strong>Infinite</strong> generates a new patient every case (name, age, vitals, history details, distractors) from 52 clinical cores — never runs out. Classic cycles all 52 cores.
+                  <strong>Infinite</strong> generates a new patient every case (name, age, vitals, history details, distractors) from 69 clinical cores — never runs out. Classic cycles all 69 cores.
                 </p>
               </div>
             </div>
@@ -3186,6 +3186,197 @@ loadCase = function(){
   renderDx();
 };
 updateSlidersUI();
+</script>
+<script>
+/* ===== v5.2: complexity-scaled top hints + 14 more cases ===== */
+TESTS.labs.push({id:"lipase",name:"Lipase + LFTs",plain:"Pancreatic enzyme, bilirubin and liver enzymes."});
+TESTS.imaging.push(
+ {id:"ct_abd",name:"CT Abdomen/Pelvis (± Angiogram)",plain:"Free air, bowel ischemia, obstruction, collections."},
+ {id:"mri_spine",name:"MRI Spine",plain:"Cord and nerve-root compression."},
+ {id:"scrotal_us",name:"Scrotal Doppler Ultrasound",plain:"Testicular blood flow."});
+TESTS.specialist.push({id:"tonometry",name:"Tonometry / Slit Lamp",plain:"Eye pressure and anterior chamber."});
+(function(){
+const P=(n,d,s,dl,p)=>({name:n,dose:d,type:"optimal",stab:s,d:dl,plain:p});
+const X=(n,d,s,dl,p)=>({name:n,dose:d,type:"harmful",stab:s,d:dl,plain:p});
+let k=200;
+function mk(id,nm,sys,age,sex,cc,hx,pm,meds,v,rhythm,organs,close,signs,res,p1,p2,p3,sum){
+  const r={};for(const t in res)r[t]={val:res[t][0],abn:!!res[t][1],plain:res[t][2]};
+  const prot={1:p1,2:p2,3:p3};
+  for(const q in prot)prot[q].forEach(o=>o.id="u"+(++k));
+  CASE_TEMPLATES.push({id,code:"ER-"+k,sys,name:"Patient",age,sex,cc,
+    hx:{low:hx,mid:hx.split(". ")[0].replace(/\.$/,"")+".",high:cc+"."},
+    comorbid:pm,meds,allergies:"NKDA",vitals:{hr:v[0],sbp:v[1],dbp:v[2],spo2:v[3],rr:v[4],temp:v[5],gcs:v[6]},
+    rhythm,organs,closeDx:close,signs:signs.map(z=>({label:z[0],plain:z[1]})),results:r,protocol:prot,summary:sum});
+  if(!ALL_DIAGNOSES.some(d=>d.id===id))ALL_DIAGNOSES.push({id,name:nm,sys});
+}
+mk("perf_viscus","Perforated Viscus","Surgery",61,"M","Sudden rigid abdomen after NSAIDs","Sudden severe upper abdominal pain that spread across the belly. Board-like rigidity; heavy NSAID use.","Arthritis","Naproxen",[118,104,62,95,26,38.2,15],"tachy",["abdomen"],["gi_bleed","aaa"],[["Board-like abdomen","Peritonitis."]],
+ {cxr:["Free air under the diaphragm",1,"Perforation."],lactate:["3.8 mmol/L",1,"Hypoperfusion."]},
+ [P("IV Fluids + Broad Antibiotics","Pip-tazo 4.5 g",22,{sbp:14,hr:-10},"Treats peritonitis."),X("Wait for Oral-Contrast CT","Delay 3 h",-26,{},"Delays surgery.")],
+ [P("Emergent Laparotomy","Source control",32,{sbp:10,hr:-18},"Definitive.")],
+ [P("ICU + NG Decompression","NPO",14,{},"Supportive.")],"Free air + peritonitis: resuscitate, antibiotics, OR.");
+mk("mesenteric","Acute Mesenteric Ischemia","Vascular",74,"F","Severe abdominal pain with a soft belly","Severe pain out of proportion to a soft abdomen. Atrial fibrillation, apixaban stopped last month.","AFib","None",[112,100,60,96,22,37.4,15],"tachy",["abdomen"],["aaa","gi_bleed"],[["Pain out of proportion to exam","Classic for gut ischemia."]],
+ {lactate:["6.2 mmol/L",1,"Gut ischemia."],ct_abd:["SMA embolic occlusion",1,"Embolus."]},
+ [P("CT Angiogram Abdomen","Mesenteric protocol",20,{},"Diagnoses it."),X("Discharge with GI Cocktail","Antacid",-34,{},"The gut dies.")],
+ [P("IV Heparin + Fluids","UFH bolus",22,{hr:-8},"Stops clot growth."),X("Phenylephrine for BP","Vasopressor",-24,{},"Worsens mesenteric vasoconstriction.")],
+ [P("Emergent Revascularization / Resection","Vascular surgery",28,{},"Saves bowel.")],"Mesenteric ischemia: CTA, heparin, revascularize.");
+mk("torsion","Testicular Torsion","Urology",17,"M","Sudden severe testicle pain with vomiting","Woke with sudden severe left testicular pain and vomiting. High-riding horizontal testis, no cremasteric reflex.","None","None",[104,128,76,99,18,36.8,15],"tachy",["abdomen"],["septic_shock","gi_bleed"],[["High-riding testis","Torsion."]],
+ {scrotal_us:["Absent flow, left testis",1,"Torsion."]},
+ [P("Urgent Doppler US (never delay OR)","Or straight to OR",16,{},"Confirms."),X("Antibiotics for Epididymitis","Ceftriaxone + doxycycline",-30,{},"Misses the 6-hour window.")],
+ [P("Emergent Detorsion + Orchiopexy","Within 6 h",34,{hr:-12},"Saves the testis.")],
+ [P("Fix the Other Testis","Bilateral orchiopexy",14,{},"Prevents recurrence.")],"Torsion: surgical emergency; time = testis.");
+mk("epiglottitis","Acute Epiglottitis","ENT",38,"M","Muffled voice, drooling & tripod posture","Severe sore throat, drooling, muffled voice and stridor. Sits leaning forward.","None","None",[118,134,84,91,28,39.1,15],"tachy",["lungs"],["anaphylaxis","asthma"],[["Tripod + drooling","Airway threat."]],
+ {cxr:["Thumbprint sign on lateral neck film",1,"Epiglottic swelling."],cbc:["WBC 19",1,"Infection."]},
+ [P("Keep Calm + Airway Team Double Setup","ENT/Anesthesia, OR",30,{spo2:4},"Secure airway in control."),X("Tongue-Depressor Exam, Lie Flat","Examine throat",-38,{spo2:-10,rr:8},"Can cause complete obstruction.")],
+ [P("Ceftriaxone + Vancomycin","2 g + 20 mg/kg",20,{temp:-0.8},"Treats infection."),X("Nebulized Epinephrine, Discharge","Racemic epi",-26,{},"Doesn't fix this.")],
+ [P("ICU Intubated + Steroids","Monitor",14,{},"Observation.")],"Epiglottitis: secure airway first.");
+mk("pancreatitis","Acute Pancreatitis","Gastroenterology",46,"M","Epigastric pain boring through to the back","Severe epigastric pain after a fatty meal and alcohol, radiating to the back. Vomiting.","Gallstones, Alcohol use","None",[112,112,68,96,22,38.0,15],"tachy",["abdomen"],["perf_viscus","aaa"],[["Pain boring to back","Pancreatic."]],
+ {lipase:["Lipase 2,400 U/L",1,"Pancreatitis."],us_abdomen:["Gallstones, no CBD dilation",1,"Biliary cause."]},
+ [P("Aggressive Lactated Ringer's","250–500 mL/h",24,{sbp:14,hr:-10},"Early fluids cut necrosis."),X("Maintenance Fluids Only","75 mL/h",-20,{},"Undertreats.")],
+ [P("IV Analgesia + Antiemetic","Hydromorphone",14,{hr:-6},"Comfort."),X("Prophylactic Imipenem","IV",-16,{},"Not indicated.")],
+ [P("Admit + Early Feeding","Cholecystectomy follow-up",14,{},"Source control.")],"Pancreatitis: early aggressive fluids.");
+mk("cholangitis","Ascending Cholangitis","Gastroenterology",69,"F","Fever, jaundice & right upper quadrant pain","Fever, jaundice and RUQ pain, now confused and hypotensive. Known gallstones.","Gallstones","None",[122,84,48,94,24,39.4,13],"tachy",["abdomen"],["septic_shock","pancreatitis"],[["Fever + jaundice + RUQ pain","Charcot triad."]],
+ {lipase:["Bilirubin 8.4, ALP 480",1,"Obstructive."],us_abdomen:["Dilated CBD with stone",1,"Obstruction."]},
+ [P("Cultures + Fluids + IV Antibiotics","Pip-tazo",26,{sbp:16,temp:-0.8},"Sepsis care."),X("Oral Ciprofloxacin, Outpatient","PO",-34,{},"Septic obstruction.")],
+ [P("Urgent ERCP Drainage","Within 12–24 h",34,{sbp:14,hr:-14},"Source control.")],
+ [P("ICU + Surgery Follow-up","Cholecystectomy later",14,{},"Prevents recurrence.")],"Cholangitis: antibiotics + biliary drainage.");
+mk("cauda","Cauda Equina Syndrome","Neurosurgery",35,"M","Back pain, saddle numbness & urinary retention","Severe back pain with sciatica, saddle numbness, urinary retention and bilateral leg weakness.","Disc herniation","None",[88,136,84,98,16,36.8,15],"sinus",["brain"],["ischemic_stroke","gbs"],[["Saddle anesthesia","Cauda equina."]],
+ {mri_spine:["Large L4–L5 central disc compressing cauda equina",1,"Compression."],ua:["Post-void residual 650 mL",1,"Retention."]},
+ [P("Emergent MRI Spine","Whole lumbar",20,{},"Confirms."),X("NSAIDs + Physio, Outpatient","Ibuprofen",-34,{},"Irreversible nerve loss.")],
+ [P("Emergent Surgical Decompression","Within 24 h",34,{},"Preserves function.")],
+ [P("Foley + Neuro Checks","Bladder care",12,{},"Supportive.")],"Cauda equina: emergent MRI + decompression.");
+mk("myasthenic","Myasthenic Crisis","Neurology",44,"F","Weak breathing & drooping eyelids after antibiotic","Known myasthenia, recently started a quinolone for a UTI. Ptosis, nasal speech, weak cough and trouble breathing.","Myasthenia gravis","Pyridostigmine, Ciprofloxacin",[112,132,80,90,30,37.0,15],"tachy",["lungs"],["gbs","asthma"],[["Ptosis + weak cough","Myasthenic crisis."]],
+ {abg:["pH 7.30, pCO2 55",1,"Failing ventilation."],neuro_exam:["Fatigable ptosis, weak neck flexion",1,"MG."]},
+ [P("BiPAP or Early Intubation","Track FVC",28,{spo2:6,rr:-8},"Supports breathing."),X("Succinylcholine for Intubation","1.5 mg/kg",-30,{},"Unpredictable response in MG.")],
+ [P("IVIG or Plasmapheresis","0.4 g/kg/day",30,{gcs:1,spo2:4},"Treats the crisis."),X("IV Magnesium","4 g",-28,{},"Worsens weakness.")],
+ [P("ICU + Stop the Quinolone","Serial FVC",16,{},"Remove the trigger.")],"Myasthenic crisis: airway, IVIG/PLEX, stop triggers.");
+mk("gbs","Guillain-Barré Syndrome","Neurology",38,"M","Ascending weakness after a stomach bug","Weeks after a diarrheal illness, progressive ascending weakness and tingling. Absent reflexes; now short of breath.","None","None",[112,152,90,93,26,36.9,15],"tachy",["lungs"],["myasthenic","cauda"],[["Ascending weakness + areflexia","GBS."]],
+ {neuro_exam:["Symmetric weakness, absent reflexes",1,"GBS."],abg:["pH 7.35, pCO2 49",1,"Early failure."]},
+ [P("ICU + Bedside FVC / NIF","q4h",22,{spo2:4},"Predicts failure."),X("Discharge on Prednisone","Oral steroids",-32,{},"Steroids don't help.")],
+ [P("IVIG","0.4 g/kg/day x5",30,{},"Shortens the course."),X("Succinylcholine","1.5 mg/kg",-28,{},"Hyperkalemic arrest risk.")],
+ [P("Intubate if FVC <20 mL/kg","ICU",16,{},"Prevents arrest.")],"GBS: monitor FVC, IVIG, avoid succinylcholine.");
+mk("torsades","Torsades de Pointes","Cardiology",58,"F","Fainting on QT-prolonging drugs","Fainted repeatedly after starting an antibiotic and an antiemetic. ECG shows long QT with twisting runs.","Hypokalemia","Azithromycin, Ondansetron",[150,84,50,95,22,37.0,14],"tachy",["heart"],["svt","digoxin"],[["Long QT + syncope","Torsades."]],
+ {ecg:["QTc 580 ms, twisting VT",1,"Torsades."],bmp:["K 2.9, Mg 1.1",1,"Depleted."]},
+ [P("IV Magnesium Sulfate","2 g IV",30,{hr:-30,sbp:10},"First line."),X("IV Amiodarone","300 mg",-34,{hr:10,sbp:-14},"Prolongs QT further.")],
+ [P("Replace K + Stop QT Drugs","K 40 mEq",20,{},"Remove triggers.")],
+ [P("Overdrive Pacing if Recurrent","Isoproterenol/pacing",16,{},"Shortens QT.")],"Torsades: magnesium, correct lytes, no amiodarone.");
+mk("wpw","Pre-excited Atrial Fibrillation (WPW)","Cardiology",29,"M","Irregular wide-complex tachycardia","Sudden palpitations; irregular wide-complex tachycardia. Known pre-excitation.","WPW","None",[186,98,60,96,24,36.9,15],"tachy",["heart"],["svt","anterior_stemi"],[["Irregular wide complexes","Pre-excited AF."]],
+ {ecg:["Irregular wide-complex tachycardia, delta waves",1,"WPW with AF."]},
+ [P("IV Procainamide","17 mg/kg",30,{hr:-60},"Blocks the accessory pathway."),X("IV Adenosine / Verapamil","6 mg / 5 mg",-38,{hr:30,sbp:-30},"Nodal block sends all conduction down the pathway: VF.")],
+ [P("Synchronized Cardioversion if Unstable","120–200 J",26,{hr:-100,sbp:20},"Definitive.")],
+ [P("EP Ablation Referral","Admit",14,{},"Cures the pathway.")],"Pre-excited AF: procainamide or cardioversion; no AV-nodal blockers.");
+mk("hypothermia","Moderate-Severe Hypothermia","Environmental",63,"M","Found outdoors, cold & confused","Found in the snow, shivering has stopped, confused and slow. Core temperature 28 °C.","Alcohol use","None",[42,86,50,90,8,28.0,10],"sinus",["heart","brain"],["hypoglycemia","dts"],[["Core temp 28 °C","Moderate-severe."]],
+ {ecg:["Bradycardia, Osborn J waves",1,"Hypothermia."],glucose:["60 mg/dL",1,"Low."]},
+ [P("Gentle Handling + Remove Wet Clothes","Keep horizontal",14,{},"Avoid VF."),X("Vigorous Limb Rubbing","Massage extremities",-32,{hr:-10},"Afterdrop returns cold blood to the core.")],
+ [P("Active Core Rewarming","Warm IV 42 °C + forced air",34,{temp:3,hr:20,gcs:3},"Raises core temp."),X("Repeated Epinephrine Boluses","1 mg IV",-24,{hr:30},"Poor response; arrhythmias.")],
+ [P("ECMO / Bypass Consult if Arrest","ICU",16,{},"Best for arrest.")],"Hypothermia: gentle, rewarm core.");
+mk("angle_closure","Acute Angle-Closure Glaucoma","Ophthalmology",66,"F","Painful red eye with halos & vomiting","Severe eye pain, halos around lights, headache and vomiting after a dim room and cold medicine. Fixed mid-dilated pupil.","Hyperopia","Diphenhydramine",[92,148,88,98,18,36.8,15],"sinus",["brain"],["sah","meningitis"],[["Fixed mid-dilated pupil","Angle closure."]],
+ {tonometry:["IOP 58 mmHg",1,"Very high."]},
+ [P("IV Acetazolamide + Timolol / Brimonidine","500 mg + drops",26,{},"Lowers IOP."),X("Atropine / Cyclopentolate Drops","Dilate pupil",-34,{},"Closes the angle further.")],
+ [P("Pilocarpine After IOP Falls","2% drops",18,{},"Opens the angle.")],
+ [P("Emergent Ophthalmology: Laser Iridotomy","Same day",24,{},"Definitive.")],"Angle closure: lower IOP, then laser iridotomy.");
+mk("pph","Postpartum Hemorrhage","Obstetrics",31,"F","Heavy bleeding after delivery","Delivered a 4.2 kg baby 30 minutes ago. Heavy bleeding, soft boggy uterus and dizziness.","Postpartum","None",[132,82,44,98,26,36.6,15],"tachy",["abdomen"],["ectopic","eclampsia"],[["Boggy uterus","Uterine atony."]],
+ {cbc:["Hb 6.9 g/dL",1,"Blood loss."]},
+ [P("Fundal Massage + Oxytocin","10–40 U IV",28,{sbp:14,hr:-10},"Restores tone."),X("Observe: It Should Stop","Wait",-34,{sbp:-14},"Atony is lethal.")],
+ [P("Tranexamic Acid + Transfuse","1 g IV + MTP",26,{sbp:18,hr:-14},"Stops bleeding."),P("Carboprost IM","250 mcg",18,{sbp:6},"Second-line uterotonic.")],
+ [P("Balloon Tamponade / OR","Hysterectomy last resort",22,{},"Surgical control.")],"PPH: massage, uterotonics, TXA, transfuse, escalate.");
+})();
+
+/* hint scaling: the higher the complexity, the less the header tells you */
+const _lc2 = loadCase;
+loadCase = function(){
+  _lc2();
+  if (state.extreme) return;
+  const c = state.comp, cs = state.c;
+  const tip = (lbl, txt) => { $("signTip").innerHTML = `<strong>${lbl}:</strong> ${txt}`; $("signTip").classList.add("open"); };
+  $("ptHx").textContent = c <= 1 ? cs.hx.low : c === 2 ? cs.hx.mid : c <= 4 ? "History limited to the presenting complaint." : c === 5 ? "Limited history available." : "No history available.";
+  if (c === 5) $("ptCC").textContent = "Feeling very unwell";
+  if (c >= 6) $("ptCC").textContent = "Unable to give history";
+  if (c >= 3) { $("caseSysBadge").textContent = "Undifferentiated"; $("caseSysBadge").className = "badge violet"; }
+  const pm = c >= 4 ? "unknown" : cs.comorbid, md = c >= 3 ? "unknown" : cs.meds, al = c >= 4 ? "unknown" : cs.allergies;
+  $("ptMeta").innerHTML = `<span>PMH: ${pm}</span><span>Meds: ${md}</span><span>Allergies: ${al}</span>`;
+  if (c >= 2) {
+    const sr = $("signsRow"); sr.innerHTML = ""; $("signTip").classList.remove("open");
+    if (c === 2 && cs.signs.length) {
+      const s0 = cs.signs[0], chip = document.createElement("button");
+      chip.className = "sign-chip"; chip.textContent = s0.label;
+      chip.addEventListener("click", () => { AudioSys.click(); tip(s0.label, "Noted by nursing. Confirm with diagnostics."); });
+      sr.appendChild(chip);
+      if (state.autoTip) tip(s0.label, "Noted by nursing. Confirm with diagnostics.");
+    }
+  }
+};
+</script>
+<script>
+/* ===== v5.3: complexity 6, extra neuro cases, rare non-emergencies ===== */
+const _usu = updateSlidersUI;
+updateSlidersUI = function(){ _usu(); if (state.comp >= 6) { const el = $("lblComp"); el.textContent = "LVL 6 • No History"; el.className = "badge crimson"; } };
+updateSlidersUI();
+const BENIGN_TEMPLATES = [];
+(function(){
+const P=(n,d,s,dl,p)=>({name:n,dose:d,type:"optimal",stab:s,d:dl,plain:p});
+const X=(n,d,s,dl,p)=>({name:n,dose:d,type:"harmful",stab:s,d:dl,plain:p});
+let k=300;
+function mk(tgt,id,nm,sys,age,sex,cc,hx,pm,meds,v,rhythm,organs,close,signs,res,p1,p2,p3,sum){
+  const r={};for(const t in res)r[t]={val:res[t][0],abn:!!res[t][1],plain:res[t][2]};
+  const prot={1:p1,2:p2,3:p3};
+  for(const q in prot)prot[q].forEach(o=>o.id="w"+(++k));
+  tgt.push({id,code:"ER-"+k,sys,name:"Patient",age,sex,cc,
+    hx:{low:hx,mid:hx.split(". ")[0].replace(/\.$/,"")+".",high:cc+"."},
+    comorbid:pm,meds,allergies:"NKDA",vitals:{hr:v[0],sbp:v[1],dbp:v[2],spo2:v[3],rr:v[4],temp:v[5],gcs:v[6]},
+    rhythm,organs,closeDx:close,signs:signs.map(z=>({label:z[0],plain:z[1]})),results:r,protocol:prot,summary:sum,benign:tgt===BENIGN_TEMPLATES});
+  if(!ALL_DIAGNOSES.some(d=>d.id===id))ALL_DIAGNOSES.push({id,name:nm,sys});
+}
+const C=CASE_TEMPLATES, B=BENIGN_TEMPLATES;
+mk(C,"cvst","Cerebral Venous Sinus Thrombosis","Neurology",27,"F","Worsening headache, blurred vision & a seizure","Two weeks of worsening headache with blurred vision, then a seizure. Takes a combined oral contraceptive.","Migraine","Combined OCP",[96,126,78,98,18,37.0,13],"sinus",["brain"],["sah","hemorrhagic_stroke"],[["Papilledema + seizure","Raised ICP from venous outflow block."]],
+ {ct_head:["Dense superior sagittal sinus; venogram filling defect",1,"CVST."]},
+ [P("CT / MR Venogram","Dedicated venous imaging",18,{},"Plain CT can miss it."),X("Large-Volume Lumbar Puncture First","LP",-24,{gcs:-2},"Herniation risk with raised ICP.")],
+ [P("Therapeutic Heparin","LMWH / UFH",28,{gcs:1},"Anticoagulate even with small hemorrhage."),X("tPA for 'Stroke'","0.9 mg/kg",-36,{gcs:-3},"Wrong therapy.")],
+ [P("Stroke Unit + Stop OCP + Levetiracetam","Seizure prophylaxis",16,{},"Prevents recurrence.")],"CVST: venogram, anticoagulate, stop estrogen.");
+mk(C,"epidural","Spinal Epidural Abscess","Neurosurgery",52,"M","Back pain, fever & new leg weakness","Days of worsening back pain with fever and now new leg weakness. Injects drugs.","IV drug use, DM","None",[112,116,70,97,20,38.9,15],"tachy",["brain"],["cauda","septic_shock"],[["Fever + back pain + weakness","Classic triad."]],
+ {cbc:["WBC 18.5, ESR 95",1,"Infection."],mri_spine:["Posterior epidural collection L2–L4",1,"Abscess."]},
+ [P("Blood Cultures, Then Vancomycin + Ceftazidime","IV",24,{temp:-0.8},"Cover staph."),X("NSAIDs + Physio, Outpatient","Ibuprofen",-32,{},"Cord death.")],
+ [P("Emergent Neurosurgical Decompression","Drain + decompress",34,{},"Preserves function.")],
+ [P("Echo for Endocarditis Source","ICU/Spine",14,{},"Find the seed.")],"Epidural abscess: MRI, antibiotics, surgery.");
+mk(C,"pres","PRES / Hypertensive Encephalopathy","Neurology",40,"F","Headache, vision loss & seizure with severe hypertension","Severe headache, cortical blindness and a seizure. BP markedly elevated; on tacrolimus after transplant.","Kidney transplant","Tacrolimus",[92,224,128,98,18,36.9,12],"sinus",["brain"],["hemorrhagic_stroke","eclampsia"],[["BP 224/128 + visual loss","PRES."]],
+ {ct_head:["Bilateral posterior hypodensity, no bleed",1,"Vasogenic edema."],bmp:["Cr 2.2, Mg 1.0",1,"Calcineurin toxicity."]},
+ [P("IV Nicardipine / Labetalol","Lower MAP ~25% in 1 h",28,{sbp:-60,dbp:-34,gcs:2},"Controlled reduction."),X("Rapid Normalization to 120/80","Nitroprusside bolus",-30,{sbp:-100,gcs:-2},"Hypoperfusion stroke.")],
+ [P("Lorazepam + Levetiracetam","Seizure control",20,{gcs:2},"Stops seizures.")],
+ [P("Reduce/Switch Calcineurin Inhibitor","Neuro-ICU",16,{},"Remove the cause.")],"PRES: controlled BP lowering, seizure control, remove trigger.");
+mk(B,"bppv","Benign Positional Vertigo (non-emergency)","Neurology",55,"F","Spinning dizziness when turning in bed","Brief intense spinning when rolling over or looking up, under a minute. No weakness, speech or vision change.","None","None",[76,128,78,99,16,36.8,15],"sinus",["brain"],["ischemic_stroke","hypoglycemia"],[["Positional, brief vertigo","Peripheral cause."]],
+ {neuro_exam:["Normal exam; Dix-Hallpike: rotatory nystagmus",0,"BPPV."]},
+ [P("Dix-Hallpike + Focused Exam","Bedside",18,{},"Positive Dix-Hallpike."),X("Emergent tPA","0.9 mg/kg",-40,{gcs:-2},"Not a stroke; needless bleed risk.")],
+ [P("Epley Maneuver","Canalith repositioning",30,{},"Fixes it at the bedside."),X("IV Benzodiazepine","Diazepam 5 mg",-12,{},"Sedation delays recovery.")],
+ [P("Discharge + Return Precautions","Vestibular rehab",20,{},"No admission needed.")],"BPPV: Epley and discharge. Not an ER emergency.");
+mk(B,"tension","Tension-Type Headache (non-emergency)","Neurology",33,"F","Band-like headache since yesterday","Band-like pressure headache after a stressful week and poor sleep. No fever, neck stiffness or neurologic change.","None","None",[74,118,74,99,16,36.7,15],"sinus",["brain"],["sah","meningitis"],[["Gradual, band-like","No red flags."]],
+ {neuro_exam:["Normal exam, no red flags",0,"Benign."]},
+ [P("Red-Flag Screen + Neuro Exam","Screen thoroughly",16,{},"No red flags."),X("Lumbar Puncture","LP",-26,{},"Unnecessary and invasive.")],
+ [P("Oral Acetaminophen / Ibuprofen + Fluids","PO",22,{},"Appropriate."),X("IV Opioids","Hydromorphone 2 mg",-20,{},"Overtreatment; rebound risk.")],
+ [P("Discharge + Primary Care","Return precautions",20,{},"Safe disposition.")],"Tension headache without red flags: simple analgesia, discharge.");
+mk(B,"bells","Bell's Palsy (non-emergency)","Neurology",41,"M","Face drooping on one side","Woke with a right facial droop including the forehead and cannot close the right eye. No limb weakness or speech problems.","None","None",[80,124,78,99,16,36.9,15],"sinus",["brain"],["ischemic_stroke","hemorrhagic_stroke"],[["Forehead involved","Peripheral facial nerve."]],
+ {neuro_exam:["Right LMN facial palsy; limbs normal",1,"Bell's palsy."]},
+ [P("Focused Neuro Exam","Forehead sparing? limbs? speech?",20,{},"Forehead involved means peripheral."),X("Alteplase","0.9 mg/kg",-40,{},"Not a stroke.")],
+ [P("Oral Prednisolone ± Valacyclovir","60 mg x 7 days",26,{},"Improves recovery."),P("Eye Protection","Lubricant + night taping",16,{},"Prevents corneal injury.")],
+ [P("Discharge + ENT Follow-up","Return precautions",18,{},"Not an emergency.")],"Bell's palsy: steroids, eye care, discharge.");
+mk(B,"vasovagal","Vasovagal Syncope (non-emergency)","Neurology",24,"M","Fainted at the sight of blood","Passed out while standing in line at a blood draw; woke within seconds with no seizure activity. Warmth and nausea beforehand.","None","None",[72,112,70,99,16,36.8,15],"sinus",["heart"],["svt","torsades"],[["Clear trigger + prodrome","Reflex syncope."]],
+ {ecg:["Normal sinus rhythm, normal QTc",0,"No arrhythmia."]},
+ [P("ECG + Orthostatic Vitals","Screen for danger",18,{},"Low risk."),X("Admit for Cardiac Cath","Invasive",-26,{},"Needless.")],
+ [P("Oral Fluids + Counter-Pressure Advice","Reassure",20,{},"Treatment.")],
+ [P("Discharge + Hydration Advice","Return precautions",20,{},"Safe.")],"Vasovagal syncope: ECG, reassure, discharge.");
+})();
+
+/* about 1 in 7 patients is a non-emergency */
+const _nc = nextCase;
+nextCase = function(){
+  if (BENIGN_TEMPLATES.length && Math.random() < 1/7) {
+    const recent = new Set(state.recentTemplateIds.slice(-3));
+    const pool = BENIGN_TEMPLATES.filter(t => !recent.has(t.id));
+    const t = pick(pool.length ? pool : BENIGN_TEMPLATES);
+    state.recentTemplateIds.push(t.id); if (state.recentTemplateIds.length > 8) state.recentTemplateIds.shift();
+    state.casesPlayed++;
+    return generateCaseFromTemplate(t);
+  }
+  return _nc();
+};
 </script>
 </body>
 </html>
